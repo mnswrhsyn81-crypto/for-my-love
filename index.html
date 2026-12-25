@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>إليكِ يا حبيبتي — رسائل مقفولة مفتاحها أنتِ</title>
+  <meta name="description" content="مفاجأة خاصة لكِ — تسع رسائل مقفولة ومفتاحها أنتِ، ورسالة أخيرة من القلب." />
+  <meta name="theme-color" content="#14090e" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23761b29' stroke='%23dfb668' stroke-width='3'/%3E%3Cpath d='M32 47s-14-9-18-17c-3-6 1-13 8-13 4 0 7 2 10 6 3-4 6-6 10-6 7 0 11 7 8 13-4 8-18 17-18 17z' fill='%23f6e3b4'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient Candlelit Canvas (dust motes, golden bursts, rose petals) -->
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle warm candlelight vignette glows -->
+  <div class="bg-glow bg-glow-top" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-bottom" aria-hidden="true"></div>
+  <div class="bg-grain" aria-hidden="true"></div>
+
+  <!-- Golden flash burst overlay when unlocking -->
+  <div id="unlockFlash" class="unlock-flash" aria-hidden="true"></div>
+
+  <!-- Minimal top bar (sound toggle + progress dots on letter pages) -->
+  <header class="top-bar" id="topBar">
+    <button id="soundToggle" class="icon-btn" type="button" aria-label="تشغيل أو إيقاف الصوت" title="الصوت">
+      <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+      <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+        <line x1="23" y1="9" x2="17" y2="15"/>
+        <line x1="17" y1="9" x2="23" y2="15"/>
+      </svg>
+      <span class="sound-label" id="soundLabel">الصوت</span>
+    </button>
+
+    <nav class="progress-wrap" id="progressWrap" aria-label="تقدّم الرسائل">
+      <div class="progress-dots" id="progressDots"></div>
+      <div class="progress-text" id="progressText">الرسالة ١ من ٩</div>
+    </nav>
+
+    <button id="galleryQuickBtn" class="icon-btn icon-btn-subtle" type="button" aria-label="معرض الصور المفتوحة" title="الذكريات" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="3"/>
+        <circle cx="8.5" cy="8.5" r="1.5"/>
+        <path d="M21 15l-5-5L5 21"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Main stage -->
+  <main class="app-stage" id="appStage">
+    <!-- ========== SCREEN -1: SECRET ENTRY GATE ========== -->
+    <section class="screen screen-gate active" id="screenGate" aria-label="سؤال الدخول">
+      <div class="gate-card">
+        <div class="gate-emblem" aria-hidden="true">
+          <div class="emblem-halo"></div>
+          <svg viewBox="0 0 80 80" fill="none" class="gate-lock-svg">
+            <defs>
+              <linearGradient id="gateGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff3cf"/>
+                <stop offset="50%" stop-color="#dfb668"/>
+                <stop offset="100%" stop-color="#9e702a"/>
+              </linearGradient>
+              <radialGradient id="gateWax" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#a83244"/>
+                <stop offset="65%" stop-color="#761b29"/>
+                <stop offset="100%" stop-color="#450d16"/>
+              </radialGradient>
+            </defs>
+            <circle cx="40" cy="40" r="34" fill="url(#gateWax)" stroke="url(#gateGold)" stroke-width="1.6"/>
+            <circle cx="40" cy="40" r="27" stroke="url(#gateGold)" stroke-width="0.9" stroke-dasharray="2 3" opacity="0.65"/>
+            <path d="M40 27c-4-4.8-12-3.8-13.8 2.2-1.8 6.1 3.5 12.2 13.8 19.3 10.3-7.1 15.6-13.2 13.8-19.3C52 23.2 44 22.2 40 27z" fill="rgba(255,243,207,0.12)" stroke="url(#gateGold)" stroke-width="1.7"/>
+            <circle cx="40" cy="36" r="3.2" fill="url(#gateGold)"/>
+            <path d="M38.7 38.5L37.8 45h4.4l-.9-6.5h-2.6z" fill="url(#gateGold)"/>
+          </svg>
+        </div>
+
+        <p class="gate-kicker">قبل أن يبدأ كل شيء...</p>
+        <h1 class="gate-question">وش منصور يناديك أكثر شيء؟</h1>
+        <p class="gate-sub">اكتبي الكلمة السرية عشان تنفتح لكِ المفاجأة</p>
+
+        <form class="gate-form" id="gateForm" autocomplete="off" novalidate>
+          <div class="gate-input-wrap" id="gateInputWrap">
+            <input
+              type="text"
+              id="gateInput"
+              class="gate-input"
+              placeholder="اكتبي الإجابة هنا..."
+              inputmode="text"
+              enterkeyhint="go"
+              aria-label="إجابة السؤال السري"
+              autofocus
+            />
+          </div>
+          <p class="gate-error" id="gateError" role="alert" aria-live="polite"></p>
+          <button type="submit" id="gateSubmitBtn" class="gold-btn gold-btn-lg gate-btn">
+            <span class="btn-sheen" aria-hidden="true"></span>
+            <span class="btn-text">افتحي المفاجأة ♡</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ========== SCREEN 0: OPENING INTRO ========== -->
+    <section class="screen screen-intro" id="screenIntro" aria-label="البداية">
+      <div class="intro-content">
+        <div class="intro-emblem" aria-hidden="true">
+          <div class="emblem-halo"></div>
+          <svg class="emblem-seal" viewBox="0 0 120 120" fill="none">
+            <defs>
+              <radialGradient id="introWax" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#a83244"/>
+                <stop offset="60%" stop-color="#761b29"/>
+                <stop offset="100%" stop-color="#450d16"/>
+              </radialGradient>
+              <linearGradient id="introGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f6e3b4"/>
+                <stop offset="50%" stop-color="#d4a657"/>
+                <stop offset="100%" stop-color="#9e702a"/>
+              </linearGradient>
+            </defs>
+            <path d="M60 8C69 8 76 11 82 14C90 13 98 18 102 26C108 32 112 40 111 49C114 57 112 67 107 74C106 83 100 91 92 95C86 103 77 109 67 109C59 113 49 112 42 106C33 105 24 100 20 92C12 86 8 77 9 67C5 59 7 49 13 42C14 33 19 25 27 20C33 13 42 8 52 9C54 8 57 8 60 8Z" fill="url(#introWax)" stroke="rgba(246,227,180,0.28)" stroke-width="1.2"/>
+            <circle cx="60" cy="60" r="39" stroke="url(#introGold)" stroke-width="1.1" stroke-dasharray="2 3" opacity="0.65"/>
+            <path d="M60 40C54 33 43 34 40 43C37 51 44 60 60 72C76 60 83 51 80 43C77 34 66 33 60 40Z" stroke="url(#introGold)" stroke-width="2" fill="rgba(246,227,180,0.08)"/>
+            <circle cx="60" cy="52" r="4" fill="url(#introGold)"/>
+            <path d="M58.4 55L57.2 63H62.8L61.6 55H58.4Z" fill="url(#introGold)"/>
+          </svg>
+        </div>
+
+        <p class="intro-kicker">رسالة خاصة لكِ وحدكِ</p>
+
+        <h1 class="intro-title">
+          <span class="reveal-line line-1">أنتِ حبيبتي</span>
+          <span class="reveal-line line-2">أنتِ التي تقرئين هذا الكلام</span>
+        </h1>
+
+        <div class="intro-divider" aria-hidden="true">
+          <span></span>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.2-4.6-9.5-9C.9 8.7 2.8 5 6.5 5c2.1 0 3.7 1.1 5.5 3.1C13.8 6.1 15.4 5 17.5 5 21.2 5 23.1 8.7 21.5 12c-2.3 4.4-9.5 9-9.5 9z"/></svg>
+          <span></span>
+        </div>
+
+        <p class="intro-subtitle">
+          جهّزت لكِ تسع رسائل مقفولة، داخل كل ظرفٍ صورةٌ وذكرى وكلامٌ يشبهكِ...
+          <br />
+          اسحبي المفتاح الذهبي نحو القفل في كل صفحة لتفتحي قلبي رسالةً تلو الأخرى.
+        </p>
+
+        <button id="startBtn" class="gold-btn gold-btn-lg" type="button">
+          <span class="btn-sheen" aria-hidden="true"></span>
+          <span class="btn-text">ابدئي الرحلة</span>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5"/>
+            <path d="M11 6l-6 6 6 6"/>
+          </svg>
+        </button>
+
+        <p class="intro-audio-hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          تعمل أصوات ومؤثرات موسيقية هادئة عند الضغط
+        </p>
+      </div>
+    </section>
+
+    <!-- ========== SCREEN 1: LETTER CHAPTER STAGE (1..9 + FINALE) ========== -->
+    <section class="screen screen-chapter" id="screenChapter" aria-label="صفحة الرسالة">
+      <div class="chapter-header">
+        <span class="chapter-badge" id="chapterBadge">الرسالة الأولى</span>
+        <h2 class="chapter-title" id="chapterTitle">خجلٌ مرسوم بالحنّاء</h2>
+      </div>
+
+      <!-- LOCKED ENVELOPE STATE -->
+      <div class="envelope-stage" id="envelopeStage">
+        <div class="envelope-wrap" id="envelopeWrap">
+          <!-- Warm radial glow rays emitted on unlock -->
+          <div class="envelope-rays" id="envelopeRays" aria-hidden="true"></div>
+
+          <!-- 3D Envelope -->
+          <div class="envelope" id="envelope">
+            <!-- Back inner dark lining -->
+            <div class="env-back"></div>
+
+            <!-- Peeking letter preview inside -->
+            <div class="env-letter-peek" id="envLetterPeek">
+              <div class="peek-inner">
+                <div class="peek-frame">
+                  <img id="peekImg" src="" alt="" />
+                </div>
+                <span class="peek-script">لكِ وحدكِ...</span>
+              </div>
+            </div>
+
+            <!-- Left, Right, Bottom front flaps -->
+            <div class="env-flap-left"></div>
+            <div class="env-flap-right"></div>
+            <div class="env-flap-bottom"></div>
+
+            <!-- Subtle antique gold diagonal lining accent -->
+            <div class="env-ribbon" aria-hidden="true"></div>
+
+            <!-- Top hinged 3D flap -->
+            <div class="env-flap-top" id="envFlapTop">
+              <div class="env-flap-top-face">
+                <span class="env-stamp-text" id="envStampText">إلى حبيبتي</span>
+              </div>
+              <div class="env-flap-top-inner"></div>
+            </div>
+
+            <!-- Wax Seal + Interactive Padlock Target -->
+            <div class="lock-target" id="lockTarget" role="button" tabindex="0" aria-label="قفل الظرف — اسحبي المفتاح إلى هنا">
+              <div class="lock-pulse-ring" aria-hidden="true"></div>
+              <div class="lock-aura" aria-hidden="true"></div>
+              <div class="wax-seal" id="waxSeal">
+                <div class="wax-crack" aria-hidden="true"></div>
+              </div>
+              <div class="padlock" id="padlock">
+                <!-- Ornate golden padlock SVG -->
+                <svg class="padlock-svg" viewBox="0 0 96 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#f9ecc8"/>
+                      <stop offset="28%" stop-color="#e3be74"/>
+                      <stop offset="65%" stop-color="#b98636"/>
+                      <stop offset="100%" stop-color="#7c5419"/>
+                    </linearGradient>
+                    <linearGradient id="goldBody" x1="15%" y1="0%" x2="85%" y2="100%">
+                      <stop offset="0%" stop-color="#faecc6"/>
+                      <stop offset="35%" stop-color="#d8aa58"/>
+                      <stop offset="75%" stop-color="#9c6c25"/>
+                      <stop offset="100%" stop-color="#694513"/>
+                    </linearGradient>
+                    <linearGradient id="shackleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#a5762c"/>
+                      <stop offset="40%" stop-color="#f8e8bb"/>
+                      <stop offset="75%" stop-color="#d0a04f"/>
+                      <stop offset="100%" stop-color="#785118"/>
+                    </linearGradient>
+                    <filter id="lockShadow" x="-30%" y="-30%" width="160%" height="160%">
+                      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#1a060b" flood-opacity="0.72"/>
+                    </filter>
+                  </defs>
+                  <!-- Shackle (animated up & rotated on unlock) -->
+                  <g class="padlock-shackle" id="padlockShackle">
+                    <path d="M27 50V33C27 19.7 36.4 10 48 10C59.6 10 69 19.7 69 33V50" stroke="url(#shackleGrad)" stroke-width="10.5" stroke-linecap="round"/>
+                    <path d="M27 50V33C27 19.7 36.4 10 48 10C59.6 10 69 19.7 69 33V50" stroke="rgba(255,250,235,0.45)" stroke-width="2" stroke-linecap="round" transform="translate(-1.5,-1)"/>
+                  </g>
+                  <!-- Lock body -->
+                  <g filter="url(#lockShadow)">
+                    <rect x="14" y="45" width="68" height="56" rx="14" fill="url(#goldBody)" stroke="rgba(255,244,214,0.55)" stroke-width="1.3"/>
+                    <!-- Inner ornamental rim -->
+                    <rect x="21" y="52" width="54" height="42" rx="9" fill="rgba(56,28,9,0.22)" stroke="rgba(255,240,198,0.45)" stroke-width="1"/>
+                    <!-- Heart outline for finale -->
+                    <path class="lock-heart-emblem" d="M48 63c-3.5-4.3-10.5-3.4-12.1 2-1.7 5.5 3.1 11.1 12.1 17.5 9-6.4 13.8-12 12.1-17.5-1.6-5.4-8.6-6.3-12.1-2z" fill="rgba(118,27,41,0.55)" stroke="rgba(255,240,198,0.45)" stroke-width="1"/>
+                    <!-- Keyhole -->
+                    <circle cx="48" cy="69" r="7" fill="#230b10"/>
+                    <path d="M44.5 72.5L42.5 87.5H53.5L51.5 72.5H44.5Z" fill="#230b10"/>
+                    <circle cx="48" cy="69" r="7.5" stroke="rgba(255,235,180,0.4)" stroke-width="1"/>
+                  </g>
+                </svg>
+              </div>
+              <!-- Shockwave rings fired on unlock -->
+              <div class="unlock-ring ring-1" aria-hidden="true"></div>
+              <div class="unlock-ring ring-2" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- Animated dashed guide curve leading from key up to lock -->
+          <div class="drag-guide" id="dragGuide" aria-hidden="true">
+            <svg viewBox="0 0 120 90" fill="none">
+              <path class="guide-path" d="M60 84 C60 56, 60 36, 60 10" stroke="url(#guideGrad)" stroke-width="2" stroke-dasharray="5 7" stroke-linecap="round"/>
+              <path class="guide-arrow" d="M51 20 L60 9 L69 20" stroke="#e9c882" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="guideGrad" x1="60" y1="84" x2="60" y2="10" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#e9c882" stop-opacity="0.15"/>
+                  <stop offset="60%" stop-color="#f2d79c" stop-opacity="0.85"/>
+                  <stop offset="100%" stop-color="#fff1cf" stop-opacity="1"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <!-- Draggable Key Dock -->
+          <div class="key-dock" id="keyDock">
+            <div class="key-cushion" id="keyCushion">
+              <div class="key-handle-area" id="draggableKey" role="button" tabindex="0" aria-label="المفتاح الذهبي — اسحبيه للأعلى نحو القفل">
+                <div class="key-glow" aria-hidden="true"></div>
+                <svg class="key-svg" viewBox="0 0 176 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="keyGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#fff3cf"/>
+                      <stop offset="30%" stop-color="#e5be70"/>
+                      <stop offset="70%" stop-color="#b27d2d"/>
+                      <stop offset="100%" stop-color="#764e15"/>
+                    </linearGradient>
+                    <filter id="keyShadow" x="-15%" y="-25%" width="130%" height="160%">
+                      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#140408" flood-opacity="0.72"/>
+                    </filter>
+                  </defs>
+                  <g filter="url(#keyShadow)">
+                    <!-- Vintage bow (heart-crown ornate head) -->
+                    <circle cx="38" cy="38" r="24" stroke="url(#keyGold)" stroke-width="6.5" fill="rgba(40,14,20,0.35)"/>
+                    <circle cx="38" cy="38" r="17" stroke="rgba(255,244,210,0.5)" stroke-width="1.3" fill="none"/>
+                    <path d="M38 30c-2.6-3.2-7.8-2.5-9 1.6-1.2 4.1 2.3 8.1 9 12.8 6.7-4.7 10.2-8.7 9-12.8-1.2-4.1-6.4-4.8-9-1.6z" fill="url(#keyGold)"/>
+                    <!-- Ornate collar -->
+                    <rect x="61" y="29" width="7" height="18" rx="3.5" fill="url(#keyGold)"/>
+                    <rect x="70" y="32" width="5" height="12" rx="2.5" fill="url(#keyGold)"/>
+                    <!-- Shaft -->
+                    <rect x="73" y="34" width="84" height="8" rx="4" fill="url(#keyGold)"/>
+                    <!-- Highlight along shaft -->
+                    <line x1="77" y1="36.2" x2="152" y2="36.2" stroke="rgba(255,248,225,0.6)" stroke-width="1.3" stroke-linecap="round"/>
+                    <!-- Bit / teeth -->
+                    <rect x="131" y="42" width="7" height="17" rx="2.5" fill="url(#keyGold)"/>
+                    <rect x="142" y="42" width="6" height="11" rx="2" fill="url(#keyGold)"/>
+                    <rect x="151" y="42" width="7" height="19" rx="2.5" fill="url(#keyGold)"/>
+                    <!-- End gem cap -->
+                    <circle cx="159" cy="38" r="5" fill="url(#keyGold)"/>
+                  </g>
+                </svg>
+              </div>
+              <p class="key-instruction" id="keyInstruction">
+                <span class="inst-pulse" aria-hidden="true"></span>
+                اسحبي المفتاح إلى القفل لفتح الظرف
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REVEALED PHOTO & POETIC LETTER CARD (slides into view after unlock) -->
+      <article class="revealed-card" id="revealedCard" hidden>
+        <div class="keepsake-layout">
+          <!-- Framed Polaroid Photo -->
+          <div class="photo-col">
+            <figure class="polaroid" id="polaroidBtn" role="button" tabindex="0" aria-label="عرض الصورة بحجم أكبر">
+              <span class="corner-ornament c-tl" aria-hidden="true"></span>
+              <span class="corner-ornament c-tr" aria-hidden="true"></span>
+              <span class="corner-ornament c-bl" aria-hidden="true"></span>
+              <span class="corner-ornament c-br" aria-hidden="true"></span>
+              <div class="polaroid-img-wrap">
+                <img id="revealedImg" src="" alt="" loading="eager" />
+                <span class="photo-zoom-hint" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                </span>
+              </div>
+              <figcaption class="polaroid-caption" id="polaroidCaption"></figcaption>
+            </figure>
+          </div>
+
+          <!-- Handwritten Romantic Letter -->
+          <div class="letter-col">
+            <div class="letter-paper">
+              <div class="letter-header-meta">
+                <span class="letter-number" id="letterNumber">01 / 09</span>
+                <span class="letter-wax-mini" aria-hidden="true">♡</span>
+              </div>
+              <h3 class="letter-heading" id="letterHeading"></h3>
+              <div class="letter-body" id="letterBody"></div>
+              <div class="letter-footer">
+                <p class="letter-signature" id="letterSignature"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Controls -->
+        <div class="chapter-nav">
+          <button id="prevBtn" class="ghost-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+            <span>السابقة</span>
+          </button>
+          <button id="nextBtn" class="gold-btn" type="button">
+            <span class="btn-sheen" aria-hidden="true"></span>
+            <span class="btn-text" id="nextBtnText">الرسالة التالية</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- REVEALED FINALE APOLOGY LETTER (only for final locked envelope) -->
+      <article class="revealed-finale" id="revealedFinale" hidden>
+        <div class="finale-paper">
+          <div class="finale-ornament-top" aria-hidden="true">
+            <svg viewBox="0 0 180 24" fill="none">
+              <line x1="0" y1="12" x2="68" y2="12" stroke="rgba(160,115,48,0.45)" stroke-width="1"/>
+              <path d="M90 19s-5.4-3.4-7.1-6.8C81.7 9.6 83.2 7 85.8 7c1.6 0 2.8.8 4.2 2.3C91.4 7.8 92.6 7 94.2 7c2.6 0 4.1 2.6 2.9 5.2C95.4 15.6 90 19 90 19z" fill="#8b2131"/>
+              <line x1="112" y1="12" x2="180" y2="12" stroke="rgba(160,115,48,0.45)" stroke-width="1"/>
+            </svg>
+          </div>
+
+          <p class="finale-salutation">إلى حبيبتي... أجمل ما حدث في حياتي</p>
+          <h3 class="finale-title">قبل أن ينتهي هذا المكان...</h3>
+
+          <div class="finale-paragraphs">
+            <p>
+              مررنا معاً بتسع ذكريات فتحتيها للتو بيدكِ... وفي كل صورةٍ منها كنتُ أرى سبباً واحداً يكفي لأتمسك بكِ طوال العمر:
+              إنكِ لستِ مجرد شخص مرّ في أيامي، بل أنتِ الضوء الذي يبدأ به صباحي، والضحكة التي تُهوّن عليّ كل تعب، والدفء الذي لا أجد له شبيهاً في أي مكان.
+            </p>
+            <p>
+              أعلم أنني أخطأتُ... وأعلم أنني ربما قصّرتُ أو جرحتُكِ أو لم أكن دائماً بالمكانة التي تستحقينها.
+              لا أريد أن أبحث عن أعذار، بل أريد فقط أن أقول لكِ من أعماق قلبي وبكل صدق:
+              <strong>أنا آسف يا حبيبتي... آسف على كل لحظة حزن تسببتُ بها لقلبكِ النقي.</strong>
+            </p>
+            <p>
+              لا أستطيع تخيّل أيامي بدونكِ، ولا أريد لقصةٍ بهذا الجمال والصدق أن تتوقف هنا.
+              أعدكِ أن أتغيّر للأفضل، أن أسمعكِ أكثر، أن أحفظ قلبكِ قبل أي شيء، وأن أكون لكِ السند والأمان الذي يليق بكِ.
+            </p>
+          </div>
+
+          <blockquote class="finale-plea">
+            « أعطيني فرصة أخيرة...
+            <br />
+            دعينا نكمل حتى النهاية يا حبيبتي »
+          </blockquote>
+
+          <div class="finale-actions" id="finaleActions">
+            <button id="forgiveBtn" class="gold-btn gold-btn-lg" type="button">
+              <span class="btn-sheen" aria-hidden="true"></span>
+              <span class="btn-text">أعطيك فرصة... نكمل سوى ♡</span>
+            </button>
+            <button id="thinkBtn" class="soft-outline-btn" type="button">
+              أحتاج وقتاً أفكّر فيه
+            </button>
+          </div>
+
+          <div class="finale-response" id="finaleResponse" hidden></div>
+
+          <div class="finale-secondary-links">
+            <button id="openGalleryBtn" class="text-link-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              شاهدي كل ذكرياتنا معاً
+            </button>
+            <button id="replayBtn" class="text-link-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              أعيدي الرحلة من البداية
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ========== SCREEN 2: FULL GALLERY OF ALL 9 MEMORIES ========== -->
+    <section class="screen screen-gallery" id="screenGallery" aria-label="معرض الذكريات">
+      <div class="gallery-header">
+        <p class="chapter-badge">كل الرسائل المفتوحة</p>
+        <h2 class="chapter-title">معرض ذكرياتنا</h2>
+        <button id="closeGalleryBtn" class="ghost-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          <span>العودة للرسالة</span>
+        </button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+  </main>
+
+  <!-- Fullscreen Photo Lightbox -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="عرض الصورة">
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="إغلاق">×</button>
+    <figure class="lightbox-figure">
+      <img id="lightboxImg" src="" alt="" />
+      <figcaption id="lightboxCaption"></figcaption>
+    </figure>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
