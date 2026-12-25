@@ -237,26 +237,44 @@
                       <stop offset="75%" stop-color="#d0a04f"/>
                       <stop offset="100%" stop-color="#785118"/>
                     </linearGradient>
+                    <radialGradient id="cylinderGrad" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stop-color="#f7e7ba"/>
+                      <stop offset="55%" stop-color="#c9963f"/>
+                      <stop offset="100%" stop-color="#7c5218"/>
+                    </radialGradient>
                     <filter id="lockShadow" x="-30%" y="-30%" width="160%" height="160%">
                       <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#1a060b" flood-opacity="0.72"/>
                     </filter>
                   </defs>
-                  <!-- Shackle (animated up & rotated on unlock) -->
+                  <!-- Shackle (springs up & swings open on unlock) -->
                   <g class="padlock-shackle" id="padlockShackle">
                     <path d="M27 50V33C27 19.7 36.4 10 48 10C59.6 10 69 19.7 69 33V50" stroke="url(#shackleGrad)" stroke-width="10.5" stroke-linecap="round"/>
                     <path d="M27 50V33C27 19.7 36.4 10 48 10C59.6 10 69 19.7 69 33V50" stroke="rgba(255,250,235,0.45)" stroke-width="2" stroke-linecap="round" transform="translate(-1.5,-1)"/>
                   </g>
                   <!-- Lock body -->
-                  <g filter="url(#lockShadow)">
+                  <g class="padlock-body" filter="url(#lockShadow)">
                     <rect x="14" y="45" width="68" height="56" rx="14" fill="url(#goldBody)" stroke="rgba(255,244,214,0.55)" stroke-width="1.3"/>
                     <!-- Inner ornamental rim -->
                     <rect x="21" y="52" width="54" height="42" rx="9" fill="rgba(56,28,9,0.22)" stroke="rgba(255,240,198,0.45)" stroke-width="1"/>
+                    <!-- Subtle brass rivets -->
+                    <circle cx="26.5" cy="57.5" r="1.5" fill="rgba(255,242,205,0.55)"/>
+                    <circle cx="69.5" cy="57.5" r="1.5" fill="rgba(255,242,205,0.55)"/>
+                    <circle cx="26.5" cy="88.5" r="1.5" fill="rgba(255,242,205,0.45)"/>
+                    <circle cx="69.5" cy="88.5" r="1.5" fill="rgba(255,242,205,0.45)"/>
                     <!-- Heart outline for finale -->
-                    <path class="lock-heart-emblem" d="M48 63c-3.5-4.3-10.5-3.4-12.1 2-1.7 5.5 3.1 11.1 12.1 17.5 9-6.4 13.8-12 12.1-17.5-1.6-5.4-8.6-6.3-12.1-2z" fill="rgba(118,27,41,0.55)" stroke="rgba(255,240,198,0.45)" stroke-width="1"/>
-                    <!-- Keyhole -->
-                    <circle cx="48" cy="69" r="7" fill="#230b10"/>
-                    <path d="M44.5 72.5L42.5 87.5H53.5L51.5 72.5H44.5Z" fill="#230b10"/>
-                    <circle cx="48" cy="69" r="7.5" stroke="rgba(255,235,180,0.4)" stroke-width="1"/>
+                    <path class="lock-heart-emblem" d="M48 60c-4-4.8-12-3.8-13.8 2.2-1.9 6.2 3.5 12.6 13.8 19.8 10.3-7.2 15.7-13.6 13.8-19.8C60 56.2 52 55.2 48 60z" fill="rgba(118,27,41,0.42)" stroke="rgba(255,240,198,0.42)" stroke-width="1"/>
+                    <!-- Recessed cylinder housing -->
+                    <circle cx="48" cy="72" r="15.5" fill="rgba(35,14,6,0.52)" stroke="rgba(255,236,184,0.34)" stroke-width="0.9"/>
+                    <!-- Rotating brass cylinder plug + keyhole -->
+                    <g class="padlock-cylinder" id="padlockCylinder">
+                      <circle cx="48" cy="72" r="13.4" fill="url(#cylinderGrad)" stroke="rgba(255,244,212,0.5)" stroke-width="0.8"/>
+                      <line x1="48" y1="60.5" x2="48" y2="63.2" stroke="rgba(68,34,10,0.45)" stroke-width="1.2" stroke-linecap="round"/>
+                      <circle cx="48" cy="68.5" r="5.2" fill="#1e090d"/>
+                      <path d="M45.3 71.2L43.8 83.2H52.2L50.7 71.2H45.3Z" fill="#1e090d"/>
+                      <circle cx="48" cy="68.5" r="5.6" stroke="rgba(255,238,188,0.38)" stroke-width="0.7"/>
+                    </g>
+                    <!-- Brass keyhole flash glow on unlock -->
+                    <circle class="keyhole-gleam" cx="48" cy="72" r="14" fill="rgba(255,244,200,0)" pointer-events="none"/>
                   </g>
                 </svg>
               </div>

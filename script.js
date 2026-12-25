@@ -395,30 +395,89 @@
       osc.stop(now + 0.28);
     }
 
-    // Crisp mechanical brass lock click + latch pop
-    playLockUnlock() {
+    // Metallic brass key sliding into the barrel + solid seat clink
+    playKeyInsert() {
       if (!this.enabled || !this.ctx) return;
-      const now = this.ctx.currentTime;
-
-      // Tumbler slide click
-      this._playNoiseBurst(0.045, 2200, 3.2, 0.16, 0);
-      // Shackle spring metallic release
-      this._playNoiseBurst(0.08, 3400, 2.0, 0.2, 0.22);
-
-      // Resonant brass ping
+      // Smooth brass slide scrape
+      this._playNoiseBurst(0.16, 1750, 2.4, 0.085, 0, 2950);
+      // Crisp pin push clicks while seating
+      this._playNoiseBurst(0.025, 2900, 5.0, 0.09, 0.06);
+      this._playNoiseBurst(0.032, 3400, 4.5, 0.12, 0.12);
+      // Solid seat metal clink
+      const now = this.ctx.currentTime + 0.17;
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(520, now + 0.22);
-      osc.frequency.exponentialRampToValueAtTime(880, now + 0.34);
-      g.gain.setValueAtTime(0.0001, now + 0.22);
-      g.gain.linearRampToValueAtTime(0.18, now + 0.235);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
+      osc.frequency.setValueAtTime(1180, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.055);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.11, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
       osc.connect(g);
       g.connect(this.master);
-      g.connect(this.reverbSend);
-      osc.start(now + 0.22);
-      osc.stop(now + 0.62);
+      osc.start(now);
+      osc.stop(now + 0.085);
+    }
+
+    // Brass pin-tumbler resistance ticks as the cylinder rotates
+    playKeyTurnClicks() {
+      if (!this.enabled || !this.ctx) return;
+      this._playNoiseBurst(0.026, 2350, 4.2, 0.11, 0);
+      this._playNoiseBurst(0.09, 1600, 2.6, 0.055, 0.05, 2500);
+      this._playNoiseBurst(0.03, 2850, 4.5, 0.125, 0.18);
+      this._playNoiseBurst(0.035, 3150, 4.0, 0.11, 0.30);
+    }
+
+    // Heavy latch snap + body thunk + spring-loaded brass shackle release
+    playShacklePop() {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime;
+
+      // Low-mid lock body thunk
+      const thunk = this.ctx.createOscillator();
+      const thunkG = this.ctx.createGain();
+      thunk.type = "sine";
+      thunk.frequency.setValueAtTime(210, now);
+      thunk.frequency.exponentialRampToValueAtTime(68, now + 0.09);
+      thunkG.gain.setValueAtTime(0.0001, now);
+      thunkG.gain.linearRampToValueAtTime(0.24, now + 0.006);
+      thunkG.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+      thunk.connect(thunkG);
+      thunkG.connect(this.master);
+      thunk.start(now);
+      thunk.stop(now + 0.12);
+
+      // Sharp metallic latch clack + spring slide
+      this._playNoiseBurst(0.055, 3600, 2.2, 0.22, 0.004);
+      this._playNoiseBurst(0.095, 2400, 2.8, 0.12, 0.045, 4200);
+
+      // Resonant brass shackle ring/ping
+      const ring = this.ctx.createOscillator();
+      const ringOver = this.ctx.createOscillator();
+      const ringG = this.ctx.createGain();
+      ring.type = "triangle";
+      ring.frequency.setValueAtTime(560, now + 0.015);
+      ring.frequency.exponentialRampToValueAtTime(920, now + 0.13);
+      ringOver.type = "sine";
+      ringOver.frequency.setValueAtTime(1680, now + 0.015);
+      ringOver.frequency.exponentialRampToValueAtTime(1240, now + 0.22);
+      ringG.gain.setValueAtTime(0.0001, now + 0.015);
+      ringG.gain.linearRampToValueAtTime(0.16, now + 0.025);
+      ringG.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+      ring.connect(ringG);
+      ringOver.connect(ringG);
+      ringG.connect(this.master);
+      ringG.connect(this.reverbSend);
+      ring.start(now + 0.015);
+      ringOver.start(now + 0.015);
+      ring.stop(now + 0.52);
+      ringOver.stop(now + 0.52);
+    }
+
+    // Crisp mechanical brass lock click + latch pop
+    playLockUnlock() {
+      this.playKeyInsert();
+      window.setTimeout(() => this.playShacklePop(), 220);
     }
 
     // Parchment paper rustle + ascending magical harp glissando
@@ -767,6 +826,8 @@
     envStampText: document.getElementById("envStampText"),
     peekImg: document.getElementById("peekImg"),
     lockTarget: document.getElementById("lockTarget"),
+    padlock: document.getElementById("padlock"),
+    padlockCylinder: document.getElementById("padlockCylinder"),
     draggableKey: document.getElementById("draggableKey"),
     keyInstruction: document.getElementById("keyInstruction"),
 
@@ -881,7 +942,18 @@
   /* ------------------------------------------------------------------------
      6. Chapter Rendering (Locked Envelope vs Revealed Letter)
      ------------------------------------------------------------------------ */
+  let unlockTimers = [];
+  function clearUnlockTimers() {
+    while (unlockTimers.length) {
+      window.clearTimeout(unlockTimers.pop());
+    }
+  }
+  function scheduleUnlock(fn, delay) {
+    unlockTimers.push(window.setTimeout(fn, delay));
+  }
+
   function loadChapter(index) {
+    clearUnlockTimers();
     currentIndex = index;
     isUnlocking = false;
     keySelected = false;
@@ -891,7 +963,17 @@
     el.chapterTitle.textContent = ch.title;
 
     el.envelopeWrap.classList.toggle("is-finale", Boolean(ch.isFinale));
-    el.envelopeWrap.classList.remove("is-dragging", "is-near", "is-unlocking", "is-opening");
+    el.envelopeWrap.classList.remove(
+      "is-dragging",
+      "is-near",
+      "is-key-seating",
+      "is-key-turning",
+      "is-unlocking",
+      "is-opening"
+    );
+    if (el.padlockCylinder) {
+      el.padlockCylinder.classList.remove("is-tension", "is-turned");
+    }
     el.envStampText.textContent = ch.stamp || "إلى حبيبتي";
 
     // Reset draggable key transform & state
@@ -975,7 +1057,17 @@
   };
 
   function resetKeyVisual(animated = true) {
-    el.draggableKey.classList.remove("is-dragging", "is-snapping", "is-turning", "is-selected");
+    el.draggableKey.classList.remove(
+      "is-dragging",
+      "is-snapping",
+      "is-aligning",
+      "is-inserting",
+      "is-seated",
+      "is-turning-tension",
+      "is-turning",
+      "is-releasing",
+      "is-selected"
+    );
     el.draggableKey.style.opacity = "";
     if (animated) {
       el.draggableKey.classList.add("is-returning");
@@ -1113,73 +1205,127 @@
     }
   });
 
+  function getKeyholeCenter() {
+    if (el.padlock) {
+      const pr = el.padlock.getBoundingClientRect();
+      return {
+        x: pr.left + pr.width * (48 / 96),
+        y: pr.top + pr.height * (72 / 112)
+      };
+    }
+    const lock = getLockCenter();
+    return { x: lock.x, y: lock.y };
+  }
+
   /* ------------------------------------------------------------------------
-     8. Cinematic Multi-Stage Unlock Choreography
+     8. Realistic Multi-Stage Mechanical Unlock Choreography
      ------------------------------------------------------------------------ */
   function triggerUnlockSequence() {
     if (isUnlocking) return;
     isUnlocking = true;
+    clearUnlockTimers();
+
     const ch = CHAPTERS[currentIndex];
     const isFinale = Boolean(ch.isFinale);
 
-    // Compute exact offset from key resting center to lock keyhole center
+    // Exact resting center of the key inside its cushion
     const cushion = el.draggableKey.parentElement;
     const cushionRect = cushion.getBoundingClientRect();
     const cushionPadTop = parseFloat(window.getComputedStyle(cushion).paddingTop) || 14;
+    const keyW = el.draggableKey.offsetWidth || 158;
     const keyH = el.draggableKey.offsetHeight || 68;
-    const lock = getLockCenter();
     const restX = cushionRect.left + cushionRect.width / 2;
     const restY = cushionRect.top + cushionPadTop + keyH / 2;
-    const snapDx = lock.x - restX;
-    const snapDy = lock.y - restY + 6;
 
-    // Set radial golden flash origin at the lock
-    el.unlockFlash.style.setProperty("--flash-x", `${(lock.x / window.innerWidth) * 100}%`);
-    el.unlockFlash.style.setProperty("--flash-y", `${(lock.y / window.innerHeight) * 100}%`);
+    // Exact keyhole cylinder center inside the padlock SVG (48, 72 of 96x112)
+    const hole = getKeyholeCenter();
+    const holeDx = hole.x - restX;
+    const holeDy = hole.y - restY;
 
-    // Step 1: Magnetic snap straight into keyhole
+    // Key teeth/bit pivot distance from key SVG center (146/176 - 0.5 = 0.33)
+    const bitOffset = keyW * 0.33;
+    const keyTransform = (angleDeg, shiftX, scaleVal = 0.86) =>
+      `translate3d(${holeDx}px, ${holeDy}px, 0) rotate(${angleDeg}deg) scale(${scaleVal}) translateX(${shiftX}px)`;
+
+    // Set radial golden flash origin dead-center at the keyhole
+    el.unlockFlash.style.setProperty("--flash-x", `${(hole.x / window.innerWidth) * 100}%`);
+    el.unlockFlash.style.setProperty("--flash-y", `${(hole.y / window.innerHeight) * 100}%`);
+
+    // Step 1 (0ms): Fly straight below the keyhole & align vertically pointing UP
     el.draggableKey.classList.remove("is-returning", "is-selected");
-    el.draggableKey.classList.add("is-snapping");
-    el.draggableKey.style.transform = `translate3d(${snapDx}px, ${snapDy}px, 0) rotate(-90deg) scale(0.92)`;
+    el.draggableKey.classList.add("is-aligning");
+    el.draggableKey.style.transform = keyTransform(-90, -(bitOffset + 48), 0.9);
 
-    sound.playLockUnlock();
-    if (navigator.vibrate) navigator.vibrate([22, 40, 58]);
+    // Step 2 (240ms): Slide straight UP into the keyhole barrel + seat nudge + brass slide sound
+    scheduleUnlock(() => {
+      el.draggableKey.classList.remove("is-aligning");
+      el.draggableKey.classList.add("is-inserting", "is-seated");
+      el.draggableKey.style.transform = keyTransform(-90, -bitOffset, 0.85);
+      el.envelopeWrap.classList.add("is-key-seating");
+      sound.playKeyInsert();
+      if (navigator.vibrate) navigator.vibrate(14);
+    }, 240);
 
-    // Step 2: Turn key 90° & spring padlock shackle open!
-    window.setTimeout(() => {
-      el.draggableKey.classList.remove("is-snapping");
+    // Step 3 (490ms): Initial clockwise tension twist against brass pin tumblers
+    scheduleUnlock(() => {
+      el.envelopeWrap.classList.remove("is-key-seating");
+      el.draggableKey.classList.remove("is-inserting");
+      el.draggableKey.classList.add("is-turning-tension");
+      el.draggableKey.style.transform = keyTransform(-72, -bitOffset, 0.85);
+      if (el.padlockCylinder) el.padlockCylinder.classList.add("is-tension");
+      sound.playKeyTurnClicks();
+      if (navigator.vibrate) navigator.vibrate(10);
+    }, 490);
+
+    // Step 4 (640ms): Full decisive 90° clockwise turn — key & cylinder rotate together under strain
+    scheduleUnlock(() => {
+      el.draggableKey.classList.remove("is-turning-tension");
       el.draggableKey.classList.add("is-turning");
-      el.draggableKey.style.transform = `translate3d(${snapDx}px, ${snapDy}px, 0) rotate(0deg) scale(0.96)`;
-      el.envelopeWrap.classList.add("is-unlocking");
+      el.draggableKey.style.transform = keyTransform(0, -bitOffset, 0.85);
+      el.envelopeWrap.classList.add("is-key-turning");
+      if (el.padlockCylinder) {
+        el.padlockCylinder.classList.remove("is-tension");
+        el.padlockCylinder.classList.add("is-turned");
+      }
+    }, 640);
 
-      // Golden starburst & soft flash
+    // Step 5 (940ms): Heavy latch pop! Shackle springs up & swings wide, body kicks with recoil!
+    scheduleUnlock(() => {
+      el.envelopeWrap.classList.remove("is-key-turning");
+      el.envelopeWrap.classList.add("is-unlocking");
+      sound.playShacklePop();
+      if (navigator.vibrate) navigator.vibrate([26, 22, 65]);
+
       el.unlockFlash.classList.remove("active");
       void el.unlockFlash.offsetWidth;
       el.unlockFlash.classList.add("active");
-      fx.spawnUnlockBurst(lock.x, lock.y, isFinale);
-    }, 220);
+      fx.spawnUnlockBurst(hole.x, hole.y, isFinale);
+    }, 940);
 
-    // Step 3: Break wax seal, unfold 3D flap, rise photo letter, play harp glissando!
-    window.setTimeout(() => {
+    // Step 6 (1260ms): Gently retract key & fade while wax seal cracks & 3D envelope unfolds
+    scheduleUnlock(() => {
+      el.draggableKey.classList.remove("is-turning");
+      el.draggableKey.classList.add("is-releasing");
+      el.draggableKey.style.transform = keyTransform(0, -(bitOffset + 22), 0.85);
       el.draggableKey.style.opacity = "0";
       el.envelopeWrap.classList.add("is-opening");
       sound.playEnvelopeOpen(isFinale);
       fx.spawnPetalShower(isFinale ? 42 : 16);
-    }, 520);
+    }, 1260);
 
-    // Step 4: Smoothly transition into full keepsake reading card
-    window.setTimeout(() => {
+    // Step 7: Smoothly transition into full keepsake reading card
+    scheduleUnlock(() => {
       unlockedSet.add(currentIndex);
       el.envelopeStage.classList.add("fading-out");
-    }, isFinale ? 1850 : 1600);
+    }, isFinale ? 2550 : 2300);
 
-    window.setTimeout(() => {
+    scheduleUnlock(() => {
       el.envelopeStage.hidden = true;
       el.envelopeStage.classList.remove("fading-out");
       renderRevealedContent(ch, currentIndex);
       updateProgressUI();
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }, isFinale ? 2250 : 2000);
+    }, isFinale ? 2950 : 2700);
   }
 
   /* ------------------------------------------------------------------------

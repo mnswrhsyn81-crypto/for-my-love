@@ -1166,22 +1166,56 @@ body {
   transition: transform 0.42s var(--ease-bounce);
 }
 
+.padlock-cylinder {
+  transform-origin: 48px 72px;
+  transition: transform 0.34s cubic-bezier(0.32, 0.08, 0.24, 1);
+}
+
+.padlock-cylinder.is-tension {
+  transition: transform 0.14s ease-out;
+  transform: rotate(18deg);
+}
+
+.padlock-cylinder.is-turned {
+  transition: transform 0.30s cubic-bezier(0.34, 0.05, 0.22, 1.16);
+  transform: rotate(90deg);
+}
+
 /* Hover / Dragging near lock vibration */
 .envelope-wrap.is-near .padlock {
   transform: scale(1.16);
   animation: lockAnticipate 0.34s ease-in-out infinite;
 }
 
+/* Step 2: Key slides into the barrel — padlock nudges gently from push force */
+.envelope-wrap.is-key-seating .padlock {
+  animation: lockSeatNudge 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Step 3-4: Key & cylinder turn against spring pins — micro tension tremor */
+.envelope-wrap.is-key-turning .padlock {
+  animation: lockTurnStrain 0.44s ease-in-out forwards;
+}
+
+/* Step 5: Latch snaps open — shackle springs up & swings wide, body kicks down */
 .envelope-wrap.is-unlocking .lock-pulse-ring {
   opacity: 0;
 }
 
+.envelope-wrap.is-unlocking .padlock {
+  animation: lockSpringKick 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .envelope-wrap.is-unlocking .padlock-shackle {
-  transform: translateY(-16px) rotate(18deg);
+  animation: shackleSpringPop 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.envelope-wrap.is-unlocking .keyhole-gleam {
+  animation: keyholeGleam 0.55s ease-out forwards;
 }
 
 .envelope-wrap.is-opening .padlock {
-  transform: translateY(-18px) scale(0.75);
+  transform: translateY(-20px) scale(0.75);
   opacity: 0;
 }
 
@@ -1231,6 +1265,8 @@ body {
 }
 
 .envelope-wrap.is-dragging .drag-guide,
+.envelope-wrap.is-key-seating .drag-guide,
+.envelope-wrap.is-key-turning .drag-guide,
 .envelope-wrap.is-unlocking .drag-guide,
 .envelope-wrap.is-opening .drag-guide {
   opacity: 0;
@@ -1304,14 +1340,39 @@ body {
   transition: transform 0.52s var(--ease-bounce);
 }
 
-.key-handle-area.is-snapping {
+.key-handle-area.is-aligning {
   animation: none;
-  transition: transform 0.28s var(--ease-silk);
+  z-index: 50;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.key-handle-area.is-inserting {
+  animation: none;
+  z-index: 50;
+  transition: transform 0.24s cubic-bezier(0.3, 0.05, 0.2, 1);
+}
+
+.key-handle-area.is-seated .key-svg {
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, transparent 14%, rgba(0, 0, 0, 0.45) 21%, #000 30%);
+  mask-image: linear-gradient(to left, transparent 0%, transparent 14%, rgba(0, 0, 0, 0.45) 21%, #000 30%);
+}
+
+.key-handle-area.is-turning-tension {
+  animation: none;
+  z-index: 50;
+  transition: transform 0.14s ease-out;
 }
 
 .key-handle-area.is-turning {
   animation: none;
-  transition: transform 0.38s var(--ease-silk), opacity 0.38s ease 0.32s;
+  z-index: 50;
+  transition: transform 0.30s cubic-bezier(0.34, 0.05, 0.22, 1.16);
+}
+
+.key-handle-area.is-releasing {
+  animation: none;
+  z-index: 50;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease 0.06s;
 }
 
 .key-handle-area.is-selected {
@@ -1331,6 +1392,7 @@ body {
   width: 100%;
   height: 100%;
   pointer-events: none;
+  transition: filter 0.2s ease;
 }
 
 .key-instruction {
@@ -1942,6 +2004,43 @@ body {
 @keyframes lockAnticipate {
   0%, 100% { transform: scale(1.16) rotate(-2.5deg); }
   50% { transform: scale(1.18) rotate(2.5deg); }
+}
+
+@keyframes lockSeatNudge {
+  0% { transform: scale(1.06) translateY(0); }
+  42% { transform: scale(0.97) translateY(-4px); }
+  75% { transform: scale(1.01) translateY(1px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+@keyframes lockTurnStrain {
+  0% { transform: rotate(0deg); }
+  24% { transform: rotate(2.2deg) translateX(1px); }
+  44% { transform: rotate(1.1deg) translateX(-0.5px); }
+  72% { transform: rotate(3.2deg) translateX(1.5px); }
+  100% { transform: rotate(2.4deg) translateX(1px); }
+}
+
+@keyframes lockSpringKick {
+  0% { transform: translateY(0) rotate(2.4deg) scale(1); }
+  18% { transform: translateY(7px) rotate(-4deg) scale(1.04); }
+  46% { transform: translateY(-3px) rotate(1.6deg) scale(0.99); }
+  72% { transform: translateY(1.5px) rotate(-0.8deg) scale(1); }
+  100% { transform: translateY(0) rotate(0deg) scale(1); }
+}
+
+@keyframes shackleSpringPop {
+  0% { transform: translateY(0) rotate(0deg); }
+  24% { transform: translateY(-23px) rotate(0deg); }
+  54% { transform: translateY(-20px) rotate(28deg); }
+  78% { transform: translateY(-21px) rotate(21deg); }
+  100% { transform: translateY(-20px) rotate(24deg); }
+}
+
+@keyframes keyholeGleam {
+  0% { fill: rgba(255, 246, 210, 0); }
+  25% { fill: rgba(255, 246, 210, 0.72); }
+  100% { fill: rgba(255, 246, 210, 0); }
 }
 
 @keyframes shockwave {
