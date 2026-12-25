@@ -620,16 +620,6 @@ body {
   animation: heartbeat 2.4s ease-in-out infinite;
 }
 
-.intro-subtitle {
-  font-family: var(--font-sans);
-  font-size: clamp(0.96rem, 2.2vw, 1.1rem);
-  line-height: 1.95;
-  color: var(--text-muted);
-  max-width: 540px;
-  opacity: 0;
-  animation: riseIn 0.95s var(--ease-silk) 1.65s forwards;
-}
-
 .intro-audio-hint {
   display: inline-flex;
   align-items: center;
@@ -638,7 +628,7 @@ body {
   color: var(--text-subtle);
   margin-top: 4px;
   opacity: 0;
-  animation: riseIn 0.9s var(--ease-silk) 2.1s forwards;
+  animation: riseIn 0.9s var(--ease-silk) 1.85s forwards;
 }
 
 .intro-audio-hint svg {
@@ -693,7 +683,7 @@ body {
 
 .screen-intro .gold-btn-lg {
   opacity: 0;
-  animation: riseIn 0.95s var(--ease-silk) 1.9s forwards;
+  animation: riseIn 0.95s var(--ease-silk) 1.65s forwards;
 }
 
 .btn-sheen {
