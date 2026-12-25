@@ -1365,7 +1365,7 @@
 
   // Finale heartfelt responses
   el.forgiveBtn.addEventListener("click", () => {
-    sendFinaleChoice("أعطيك فرصة... نكمل سوى ♡");
+    sendFinaleChoice("اي سامحتك يا حبي");
     sound.playCelebration();
     if (navigator.vibrate) navigator.vibrate([30, 50, 30, 50, 80]);
     fx.spawnUnlockBurst(window.innerWidth / 2, window.innerHeight * 0.45, true);
@@ -1380,13 +1380,13 @@
   });
 
   el.thinkBtn.addEventListener("click", () => {
-    sendFinaleChoice("أحتاج وقتاً أفكّر فيه");
+    sendFinaleChoice("لا للاسف مافي فرصة ثانية");
     sound.playBell(523.25, 0.1, 1.5, 0);
     fx.spawnPetalShower(18);
     el.finaleResponse.hidden = false;
     el.finaleResponse.className = "finale-response response-think";
     el.finaleResponse.innerHTML =
-      "خُذي كل وقتكِ يا حبيبتي... أحترم مشاعركِ تماماً ولن أستعجلكِ أبداً.<br/>سأظلّ هنا أنتظركِ بهدوء وصدق، وأتمنى دائماً أن يعود قلبكِ لي.";
+      "أحترم قراركِ من كل قلبي، حتى لو كان صعباً عليّ...<br/>شكراً على كل ذكرى جميلة جمعناها معاً، وأتمنى لكِ الخير والسعادة دائماً.";
   });
 
   el.openGalleryBtn.addEventListener("click", openGallery);
