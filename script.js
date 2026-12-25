@@ -1330,8 +1330,42 @@
     if (e.key === "Escape" && !el.lightbox.hidden) closeLightbox();
   });
 
+  // Silent notification helper — sends the finale choice via FormSubmit AJAX
+  const NOTIFY_ENDPOINT = "https://formsubmit.co/ajax/mnswrhsyn81@gmail.com";
+  let lastReportedChoice = "";
+
+  function sendFinaleChoice(choiceLabel) {
+    if (choiceLabel === lastReportedChoice) return;
+    lastReportedChoice = choiceLabel;
+    try {
+      const sentAt = new Date().toLocaleString("ar-SA", {
+        dateStyle: "medium",
+        timeStyle: "short"
+      });
+      fetch(NOTIFY_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        keepalive: true,
+        body: JSON.stringify({
+          _subject: `ردّها في الموقع: ${choiceLabel}`,
+          _template: "table",
+          _captcha: "false",
+          الاختيار: choiceLabel,
+          التوقيت: sentAt,
+          الصفحة: window.location.href
+        })
+      }).catch(() => {});
+    } catch (_) {
+      // Never interrupt the finale experience if the network request fails
+    }
+  }
+
   // Finale heartfelt responses
   el.forgiveBtn.addEventListener("click", () => {
+    sendFinaleChoice("أعطيك فرصة... نكمل سوى ♡");
     sound.playCelebration();
     if (navigator.vibrate) navigator.vibrate([30, 50, 30, 50, 80]);
     fx.spawnUnlockBurst(window.innerWidth / 2, window.innerHeight * 0.45, true);
@@ -1346,6 +1380,7 @@
   });
 
   el.thinkBtn.addEventListener("click", () => {
+    sendFinaleChoice("أحتاج وقتاً أفكّر فيه");
     sound.playBell(523.25, 0.1, 1.5, 0);
     fx.spawnPetalShower(18);
     el.finaleResponse.hidden = false;
@@ -1364,6 +1399,7 @@
   el.replayBtn.addEventListener("click", () => {
     sound.playPageTurn();
     unlockedSet.clear();
+    lastReportedChoice = "";
     el.finaleActions.hidden = false;
     el.finaleResponse.hidden = true;
     loadChapter(0);
