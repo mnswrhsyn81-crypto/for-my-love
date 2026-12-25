@@ -1690,6 +1690,44 @@ body {
   color: #4f252b;
 }
 
+.wa-send-wrap {
+  margin-top: 16px;
+}
+
+.wa-send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #218f54 0%, #166a3c 100%);
+  border: 1px solid rgba(255, 244, 212, 0.45);
+  color: #fffdf8;
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 22px rgba(22, 106, 60, 0.28);
+  transition: transform 0.22s var(--ease-bounce), box-shadow 0.25s ease, filter 0.2s ease;
+}
+
+.wa-send-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 12px 28px rgba(22, 106, 60, 0.36);
+  filter: brightness(1.05);
+}
+
+.wa-send-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.wa-send-btn svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
 .finale-secondary-links {
   margin-top: 26px;
   padding-top: 16px;

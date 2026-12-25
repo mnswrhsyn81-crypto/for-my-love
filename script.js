@@ -1330,42 +1330,32 @@
     if (e.key === "Escape" && !el.lightbox.hidden) closeLightbox();
   });
 
-  // Silent notification helper — sends the finale choice via FormSubmit AJAX
-  const NOTIFY_ENDPOINT = "https://formsubmit.co/ajax/mnswrhsyn81@gmail.com";
-  let lastReportedChoice = "";
+  // WhatsApp handoff helper — opens a pre-filled message to the user's WhatsApp
+  const WHATSAPP_NUMBER = "2348103987749";
+  const WHATSAPP_ICON =
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.17h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.23 8.23 0 0 1-1.26-4.4c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.17-.48-.29z"/></svg>';
 
-  function sendFinaleChoice(choiceLabel) {
-    if (choiceLabel === lastReportedChoice) return;
-    lastReportedChoice = choiceLabel;
+  function buildWhatsAppUrl(message) {
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  }
+
+  function renderWhatsAppButton(message, label) {
+    const url = buildWhatsAppUrl(message);
+    return `<div class="wa-send-wrap"><a class="wa-send-btn" href="${url}" target="_blank" rel="noopener noreferrer">${WHATSAPP_ICON}<span>${label}</span></a></div>`;
+  }
+
+  function openWhatsApp(message) {
+    const url = buildWhatsAppUrl(message);
     try {
-      const sentAt = new Date().toLocaleString("ar-SA", {
-        dateStyle: "medium",
-        timeStyle: "short"
-      });
-      fetch(NOTIFY_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
-        },
-        keepalive: true,
-        body: JSON.stringify({
-          _subject: `ردّها في الموقع: ${choiceLabel}`,
-          _template: "table",
-          _captcha: "false",
-          الاختيار: choiceLabel,
-          التوقيت: sentAt,
-          الصفحة: window.location.href
-        })
-      }).catch(() => {});
+      window.open(url, "_blank", "noopener,noreferrer");
     } catch (_) {
-      // Never interrupt the finale experience if the network request fails
+      // Fallback button inside #finaleResponse stays clickable
     }
   }
 
   // Finale heartfelt responses
   el.forgiveBtn.addEventListener("click", () => {
-    sendFinaleChoice("اي سامحتك يا حبي");
+    const msg = "اي سامحتك يا حبي ♡";
     sound.playCelebration();
     if (navigator.vibrate) navigator.vibrate([30, 50, 30, 50, 80]);
     fx.spawnUnlockBurst(window.innerWidth / 2, window.innerHeight * 0.45, true);
@@ -1375,18 +1365,22 @@
     el.finaleResponse.hidden = false;
     el.finaleResponse.className = "finale-response response-yes";
     el.finaleResponse.innerHTML =
-      "شكراً لكِ من كل قلبي يا حبيبتي ♡<br/>أعدكِ أن هذه الفرصة ستكون أجمل بداية جديدة لنا... وأن أظلّ دائماً الشخص الذي يليق بقلبكِ.<br/>أحبكِ جداً، وإلى النهاية معاً.";
+      "شكراً لكِ من كل قلبي يا حبيبتي ♡<br/>أعدكِ أن هذه الفرصة ستكون أجمل بداية جديدة لنا... وأن أظلّ دائماً الشخص الذي يليق بقلبكِ.<br/>أحبكِ جداً، وإلى النهاية معاً." +
+      renderWhatsAppButton(msg, "أرسلي ردّكِ على واتساب");
     el.finaleActions.hidden = true;
+    openWhatsApp(msg);
   });
 
   el.thinkBtn.addEventListener("click", () => {
-    sendFinaleChoice("لا للاسف مافي فرصة ثانية");
+    const msg = "لا للاسف مافي فرصة ثانية";
     sound.playBell(523.25, 0.1, 1.5, 0);
     fx.spawnPetalShower(18);
     el.finaleResponse.hidden = false;
     el.finaleResponse.className = "finale-response response-think";
     el.finaleResponse.innerHTML =
-      "أحترم قراركِ من كل قلبي، حتى لو كان صعباً عليّ...<br/>شكراً على كل ذكرى جميلة جمعناها معاً، وأتمنى لكِ الخير والسعادة دائماً.";
+      "أحترم قراركِ من كل قلبي، حتى لو كان صعباً عليّ...<br/>شكراً على كل ذكرى جميلة جمعناها معاً، وأتمنى لكِ الخير والسعادة دائماً." +
+      renderWhatsAppButton(msg, "أرسلي ردّكِ على واتساب");
+    openWhatsApp(msg);
   });
 
   el.openGalleryBtn.addEventListener("click", openGallery);
@@ -1399,7 +1393,6 @@
   el.replayBtn.addEventListener("click", () => {
     sound.playPageTurn();
     unlockedSet.clear();
-    lastReportedChoice = "";
     el.finaleActions.hidden = false;
     el.finaleResponse.hidden = true;
     loadChapter(0);
